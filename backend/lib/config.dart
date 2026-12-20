@@ -16,6 +16,8 @@ class AppConfig {
   final String smtpUser;
   final String smtpPass;
   final String smtpFrom;
+  final String brevoApiKey;
+  final String resendApiKey;
 
   bool get isSmtpConfigured =>
       smtpHost.isNotEmpty &&
@@ -23,6 +25,9 @@ class AppConfig {
       smtpPass.isNotEmpty &&
       !smtpUser.contains('your_email') &&
       !smtpPass.contains('your_app_password');
+
+  bool get isEmailConfigured =>
+      brevoApiKey.isNotEmpty || resendApiKey.isNotEmpty || isSmtpConfigured;
 
   static const int maxFileSize = 20 * 1024 * 1024; // 20 MB
   static const Set<String> allowedExts = {
@@ -52,6 +57,8 @@ class AppConfig {
     required this.smtpUser,
     required this.smtpPass,
     required this.smtpFrom,
+    required this.brevoApiKey,
+    required this.resendApiKey,
   });
 
   /// Loads settings from `.env` in [baseDir] (if present) and process env.
@@ -73,6 +80,8 @@ class AppConfig {
     final smtpUser = (dotEnv['SMTP_USER'] ?? '').trim();
     final smtpPass = (dotEnv['SMTP_PASS'] ?? '').replaceAll(' ', '').trim();
     final smtpFrom = (dotEnv['SMTP_FROM'] ?? smtpUser).trim();
+    final brevoApiKey = (dotEnv['BREVO_API_KEY'] ?? '').trim();
+    final resendApiKey = (dotEnv['RESEND_API_KEY'] ?? '').trim();
 
     return AppConfig._(
       baseDir: dir,
@@ -86,6 +95,8 @@ class AppConfig {
       smtpUser: smtpUser,
       smtpPass: smtpPass,
       smtpFrom: smtpFrom,
+      brevoApiKey: brevoApiKey,
+      resendApiKey: resendApiKey,
     );
   }
 }

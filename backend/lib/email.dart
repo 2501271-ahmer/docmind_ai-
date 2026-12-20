@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
+
 import 'config.dart';
 
 /// Sends a formatted HTML + plain-text login or registration notification email.
@@ -10,7 +12,7 @@ Future<bool> sendAuthNotificationEmail(
   required String toEmail,
   required String event,
 }) async {
-  if (!config.isSmtpConfigured || toEmail.trim().isEmpty) {
+  if (!config.isEmailConfigured || toEmail.trim().isEmpty) {
     return false;
   }
 
@@ -182,6 +184,61 @@ If you did not perform this ${isRegister ? 'registration' : 'sign-in'}, please c
 </body>
 </html>
 ''';
+
+  // Prefer HTTPS email APIs on cloud hosts (e.g. Render free tier blocks SMTP ports).
+  if (config.brevoApiKey.isNotEmpty) {
+    final senderEmail =
+        fromEmail.isNotEmpty ? fromEmail : 'noreply@docmind.ai';
+    final res = await http.post(
+      Uri.parse('https://api.brevo.com/v3/smtp/email'),
+      headers: {
+        'api-key': config.brevoApiKey,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: jsonEncode({
+        'sender': {'name': 'DocuMind AI', 'email': senderEmail},
+        'to': [
+          {'email': toEmail}
+        ],
+        'subject': subject,
+        'htmlContent': htmlBody,
+        'textContent': plainBody,
+      }),
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return true;
+    }
+    throw Exception('Brevo API error (${res.statusCode}): ${res.body}');
+  }
+
+  if (config.resendApiKey.isNotEmpty) {
+    final sender = fromEmail.isNotEmpty
+        ? 'DocuMind AI <$fromEmail>'
+        : 'DocuMind AI <onboarding@resend.dev>';
+    final res = await http.post(
+      Uri.parse('https://api.resend.com/emails'),
+      headers: {
+        'Authorization': 'Bearer ${config.resendApiKey}',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'from': sender,
+        'to': [toEmail],
+        'subject': subject,
+        'html': htmlBody,
+        'text': plainBody,
+      }),
+    );
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return true;
+    }
+    throw Exception('Resend API error (${res.statusCode}): ${res.body}');
+  }
+
+  if (!config.isSmtpConfigured) {
+    return false;
+  }
 
   final boundary = 'docmind_${DateTime.now().millisecondsSinceEpoch}';
   final safePlain = plainBody.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n');

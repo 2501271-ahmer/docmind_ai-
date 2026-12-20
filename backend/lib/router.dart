@@ -50,10 +50,10 @@ Handler buildHandler(AppConfig config, AppDatabase db) {
       if (email.isEmpty) {
         return _jsonResponse(400, {'detail': 'Email is required'});
       }
-      if (!config.isSmtpConfigured) {
+      if (!config.isEmailConfigured) {
         return _jsonResponse(200, {
           'sent': false,
-          'reason': 'SMTP not configured in backend/.env',
+          'reason': 'Email not configured in backend/.env',
         });
       }
       final sent = await sendAuthNotificationEmail(
