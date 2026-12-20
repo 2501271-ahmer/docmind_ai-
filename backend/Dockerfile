@@ -6,7 +6,7 @@ COPY . .
 RUN dart compile exe bin/server.dart -o bin/server
 
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y poppler-utils ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y poppler-utils ca-certificates libsqlite3-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/bin/server /app/server
 RUN mkdir -p /app/uploads
