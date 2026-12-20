@@ -1,18 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme.dart';
 
-class WelcomeScreen extends StatefulWidget {
+class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
   @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen>
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     with TickerProviderStateMixin {
   late final AnimationController _ambientCtrl;
   late final AnimationController _shimmerCtrl;
@@ -198,6 +199,30 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               ),
                             ),
                             const Spacer(),
+                            IconButton(
+                              tooltip: c.isDark
+                                  ? 'Switch to Light Mode'
+                                  : 'Switch to Dark Mode',
+                              onPressed: () {
+                                ref.read(themeModeProvider.notifier).setMode(
+                                      c.isDark
+                                          ? ThemeMode.light
+                                          : ThemeMode.dark,
+                                    );
+                              },
+                              style: IconButton.styleFrom(
+                                backgroundColor: c.card,
+                                side: BorderSide(color: c.border),
+                              ),
+                              icon: Icon(
+                                c.isDark
+                                    ? Icons.light_mode_rounded
+                                    : Icons.dark_mode_rounded,
+                                size: 19,
+                                color: c.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
                             InkWell(
                               borderRadius: BorderRadius.circular(999),
                               onTap: () => context.go('/auth?mode=login'),

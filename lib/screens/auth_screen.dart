@@ -115,12 +115,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ],
           ),
         ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppTheme.spaceLg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: GlassCard(
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: GlassCard(
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -306,6 +308,37 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 duration: 380.ms,
                 curve: Curves.easeOutCubic,
               ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: IconButton(
+                    tooltip: c.isDark
+                        ? 'Switch to Light Mode'
+                        : 'Switch to Dark Mode',
+                    onPressed: () {
+                      ref.read(themeModeProvider.notifier).setMode(
+                            c.isDark ? ThemeMode.light : ThemeMode.dark,
+                          );
+                    },
+                    style: IconButton.styleFrom(
+                      backgroundColor: c.card,
+                      side: BorderSide(color: c.border),
+                    ),
+                    icon: Icon(
+                      c.isDark
+                          ? Icons.light_mode_rounded
+                          : Icons.dark_mode_rounded,
+                      size: 20,
+                      color: c.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
