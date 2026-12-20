@@ -1,0 +1,4 @@
+.env
+.dart_tool/
+docmind.db
+uploads/

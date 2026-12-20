@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "794679233559",
+    "project_id": "doc-ai-6691d",
+    "storage_bucket": "doc-ai-6691d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:794679233559:android:71bbf88dbf7b90d705e052",
+        "android_client_info": {
+          "package_name": "com.example.docmind_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEr-w50OAUasn-MtFdKG-HNLlzj0FN4Mo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
