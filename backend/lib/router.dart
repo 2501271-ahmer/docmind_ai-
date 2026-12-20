@@ -31,6 +31,65 @@ String _userId(Request request) {
   return (request.headers['x-user-id'] ?? '').trim();
 }
 
+String _mimeType(String filePath) {
+  switch (p.extension(filePath).toLowerCase()) {
+    case '.html':
+      return 'text/html; charset=utf-8';
+    case '.js':
+    case '.mjs':
+      return 'application/javascript; charset=utf-8';
+    case '.css':
+      return 'text/css; charset=utf-8';
+    case '.json':
+      return 'application/json; charset=utf-8';
+    case '.png':
+      return 'image/png';
+    case '.jpg':
+    case '.jpeg':
+      return 'image/jpeg';
+    case '.svg':
+      return 'image/svg+xml';
+    case '.ico':
+      return 'image/x-icon';
+    case '.woff':
+      return 'font/woff';
+    case '.woff2':
+      return 'font/woff2';
+    case '.ttf':
+      return 'font/ttf';
+    case '.otf':
+      return 'font/otf';
+    case '.wasm':
+      return 'application/wasm';
+    default:
+      return 'application/octet-stream';
+  }
+}
+
+Future<Response> _serveWebApp(Request request, String publicDir) async {
+  final root = Directory(publicDir);
+  if (!root.existsSync()) {
+    return _jsonResponse(404, {'detail': 'Web app not built'});
+  }
+  final relPath = request.url.path.isEmpty ? 'index.html' : request.url.path;
+  final candidate = File(p.normalize(p.join(publicDir, relPath)));
+  if (p.isWithin(p.normalize(publicDir), candidate.path) &&
+      candidate.existsSync()) {
+    return Response.ok(
+      await candidate.readAsBytes(),
+      headers: {'content-type': _mimeType(candidate.path)},
+    );
+  }
+  final indexFile = File(p.join(publicDir, 'index.html'));
+  if (indexFile.existsSync()) {
+    return Response.ok(
+      await indexFile.readAsBytes(),
+      headers: {'content-type': 'text/html; charset=utf-8'},
+    );
+  }
+  return Response.notFound('Not found');
+}
+
 /// Builds the Shelf HTTP [Handler] with all DocuMind AI endpoints.
 Handler buildHandler(AppConfig config, AppDatabase db) {
   final router = Router();
@@ -289,11 +348,22 @@ Handler buildHandler(AppConfig config, AppDatabase db) {
     }
   });
 
+  final publicDir = p.join(config.baseDir, 'public');
+  final apiHandler = router.call;
+
+  Future<Response> rootHandler(Request request) async {
+    final res = await apiHandler(request);
+    if (res.statusCode == 404 && request.method == 'GET') {
+      return await _serveWebApp(request, publicDir);
+    }
+    return res;
+  }
+
   return const Pipeline()
       .addMiddleware(logRequests())
       .addMiddleware(corsHeaders(headers: {
         'Access-Control-Allow-Headers':
             'Origin, Content-Type, Accept, Authorization, X-User-Id',
       }))
-      .addHandler(router.call);
+      .addHandler(rootHandler);
 }

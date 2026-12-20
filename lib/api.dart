@@ -1,17 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models/chat_mode_models.dart';
 
-final String kBaseUrl =
-    kIsWeb ? 'http://127.0.0.1:8000' : 'http://192.168.0.102:8000';
+const String kBaseUrl = 'https://docmind-ai-nhld.onrender.com';
 
 final dio = Dio(BaseOptions(
   baseUrl: kBaseUrl,
-  connectTimeout: const Duration(seconds: 30),
+  connectTimeout: const Duration(seconds: 10),
   receiveTimeout: const Duration(seconds: 30),
 ))
   ..interceptors.add(
